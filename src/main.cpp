@@ -59,6 +59,7 @@
 #include "fontIds.h"
 #include "network/CrossPointWebServer.h"
 #include "platform/UsbSerialJtagHandoff.h"
+#include "platform/XiaoEsp32S3_397.h"
 #include "sync/SyncEngine.h"
 #include "util/ButtonNavigator.h"
 #include "util/PluginEvents.h"
@@ -697,6 +698,9 @@ void setupDisplayAndFonts(bool seamless = false) {
 }
 
 void setup() {
+#if CROSSPOINT_DEVICE_XIAO_ESP32S3_397
+  xiao_esp32s3_397::configureBoardProfile();
+#endif
   BoardConfig::holdPowerRails();
 
 #ifdef ENABLE_SERIAL_LOG
@@ -840,7 +844,7 @@ void setup() {
       // Most devices return to sleep after a USB-powered cold boot.
       LOG_DBG("MAIN", "Wakeup reason: After USB Power");
 #if FREEINK_DEVICE_X4PRO || FREEINK_DEVICE_X4CLASSIC || FREEINK_DEVICE_PAPERMONO || FREEINK_DEVICE_EEGO_A4 || \
-    FREEINK_DEVICE_METALIO_EINK4 || FREEINK_DEVICE_PICCO || FREEINK_DEVICE_WS397
+    FREEINK_DEVICE_METALIO_EINK4 || FREEINK_DEVICE_PICCO || FREEINK_DEVICE_WS397 || CROSSPOINT_DEVICE_XIAO_ESP32S3_397
       // X4 Pro must stay awake so USB Serial/JTAG remains available after leaving
       // USB Drive and reconnecting the cable. Paper Mono has no armable GPIO wake
       // (its button is behind the PMIC). Metalio also needs native USB available
@@ -1249,7 +1253,7 @@ void loop() {
       CrossPointSettings::hasPowerDoubleClick() && SETTINGS.doublePwrBtn != CrossPointSettings::IGNORE;
 
 #if defined(CROSSPOINT_NO_AUTO_SLEEP) && CROSSPOINT_NO_AUTO_SLEEP
-  // CROSSPOINT_NO_AUTO_SLEEP=1 keeps the device awake on a test bench; the power key still sleeps it.
+  // CROSSPOINT_NO_AUTO_SLEEP=1 keeps the device awake; a configured power key can still request sleep.
   const unsigned long sleepTimeoutMs = 0;
 #else
   const unsigned long sleepTimeoutMs = SETTINGS.getSleepTimeoutMs();

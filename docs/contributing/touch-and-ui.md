@@ -160,6 +160,28 @@ Build with `pio run -e <environment>`. X3 and X4 share a binary with runtime
 board selection; different MCU families require separate binaries. Check the
 current workflow matrices before claiming build coverage or published assets.
 
+### Experimental XIAO ESP32-S3 Plus 3.97-inch target
+
+The committed `xiao_esp32s3_397` environment targets the XIAO ESP32-S3 Plus and
+an 800x480 SSD1677 panel. It is not in the CI matrix and still needs hardware
+verification. Build with `pio run -e xiao_esp32s3_397`.
+
+| Connection | GPIO |
+| --- | ---: |
+| SPI SCK / MOSI / MISO | 7 / 9 / 8 |
+| EPD CS / DC / RST / BUSY | 2 / 3 / 4 / 1 |
+| MicroSD CS | 44 |
+| UP / DOWN / SELECT / BACK | 5 / 6 / 43 / 10 |
+| Battery ADC (2:1 divider) | 11 |
+
+Buttons are active-low with `INPUT_PULLUP`, so unconnected keys remain idle.
+If SD initialization fails, startup shows an SD-card error on the panel rather
+than restarting. SD is initialized at boot; after wiring the card, reset the
+device to mount it. Battery readings are not meaningful until the battery and
+divider are connected. SELECT is Confirm only; no physical key is assigned as
+a Power/sleep/wake button. Automatic deep sleep is disabled because this
+profile has no wake key, so leaving it idle on battery will use more power.
+
 The [FreeInk SDK profiles](../../freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h)
 cover additional hardware. An SDK profile does not by itself establish
 CrossPoint release support or hardware verification. The M5Paper v1.1 and

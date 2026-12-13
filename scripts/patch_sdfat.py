@@ -28,13 +28,13 @@ import subprocess
 PATCHES = (
     ("0001-invalidate-failed-cache-fill.patch", "src/common/FsCache.cpp",
      "ba4f99dd660c7c6a747b20abcf11354379aa689115d1ee1ad1cf9577706a67bb",
-     "f46a551f97c674ab00c9c25385af7c370a776725f17e14502fcc357858f583da"),
+     "2211432d259ae35d9e1a32138512c21b50fd69d175ce9ec63679a54d2c3aa498"),
     ("0002-allow-separate-fat-cache-override.patch", "src/SdFatConfig.h",
      "7889975cad262158e1623c873730210c41c55c2198830d668952b82e588ff7cc",
-     "32104db82acc857b70c7fe20740afbffa9f7dee0a7c685c106febfa989fdbe77"),
+     "18d0ae66e8cd864752e9794b7a9753ab6ec8dc51ca5745574e7dd83d37cc1bc4"),
     ("0003-sync-fat-before-data-cache.patch", "src/FatLib/FatPartition.h",
      "fb91c81beac2779a0d4b08e886a5fefdf8062b8ad422ccec4e178ae4e88b72e5",
-     "10d66a5d2424ed9c6919a9dc65305ebd5854170bdeea29f4b7c70f57bee929af"),
+     "65749a30b7550b8b77037d2d64fc1f1940720e605d616302687726676218da8b"),
 )
 
 
@@ -77,7 +77,8 @@ def apply_patches(project_dir, dependency_dir):
             raise RuntimeError("Unrecognized SdFat source: " + relative)
         patch = project / "scripts" / "sdfat_patches" / name
         # Validate the entire set before changing any dependency files.
-        command = ["git", "apply", "--check"]
+        # The whole-file hashes above pin the source; allow indentation-only context drift.
+        command = ["git", "apply", "--check", "--ignore-space-change"]
         if current == patched:
             command.append("--reverse")
         result = subprocess.run(command + [str(patch)], cwd=dependency,
@@ -87,7 +88,7 @@ def apply_patches(project_dir, dependency_dir):
         if current == upstream:
             pending.append((patch, target, patched))
     for patch, target, expected in pending:
-        subprocess.run(["git", "apply", str(patch)], cwd=dependency, env=process_env, check=True)
+        subprocess.run(["git", "apply", "--ignore-space-change", str(patch)], cwd=dependency, env=process_env, check=True)
         if digest(target) != expected:
             raise RuntimeError("Unexpected patched SdFat source: " + target.name)
         print("Applied SdFat patch: " + patch.name)
