@@ -775,9 +775,13 @@ void setup() {
   // We need 6 open files concurrently when parsing a new chapter
   if (!Storage.begin()) {
     LOG_ERR("MAIN", "SD card initialization failed");
+#if CROSSPOINT_ALLOW_NO_SD_CARD
+    LOG_INF("MAIN", "Continuing without SD card");
+#else
     setupDisplayAndFonts(isSilentReboot);
     activityManager.goToFullScreenMessage("SD card error", EpdFontFamily::BOLD);
     return;
+#endif
   }
 
   HalSystem::checkPanic();
